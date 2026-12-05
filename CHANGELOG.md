@@ -22,3 +22,6 @@ Format według [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), w
 - Szablon repozytorium Danaco (profil `wieloskladnikowy`): dokumenty społeczności, zasady pracy w `docs/conventions/`,
   workflow kontroli, haki git i test układu repozytorium.
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->
