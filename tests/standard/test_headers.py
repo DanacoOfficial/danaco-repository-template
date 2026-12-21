@@ -44,7 +44,14 @@ def documents():
     """Funkcja zwraca dokumenty bazowe repozytorium z poprawnym nagłówkiem i stopką."""
     files = {key: compliant("<!-- ", " -->", body="# Dokument") for key in BASE_FILES if key.endswith(".md")}
     files[".gitignore"] = compliant(body="build/")
+    files[".github/CODEOWNERS"] = compliant(body="* @owner")
     return files
+
+
+def astro_component(footer=True):
+    """Funkcja składa komponent Astro: nagłówek jako komentarze `//` w skrypcie komponentu, stopka jako komentarz szablonu."""
+    lines = ["---", *commented(NOTICE + [""] + FIELDS, "// "), "const a = 1;", "---", "", "<p>{a}</p>"]
+    return "\n".join(lines + (["", *commented(FOOTER, "{/* ", " */}")] if footer else [])) + "\n"
 
 
 class HeaderRuleTests(CheckerCase):
@@ -106,6 +113,19 @@ class HeaderRuleTests(CheckerCase):
 
     def test_crlf_files_are_recognised(self):
         self.assertEqual(self.headers({"a.py": compliant().replace("\n", "\r\n")})[:2], (0, []))
+
+    def test_mdx_astro_git_hooks_and_codeowners_pass_in_their_syntax(self):
+        files = {"a.mdx": compliant("{/* ", " */}", body="# Title", prefix=["---", "title: x", "---"]), "b.astro": astro_component(),
+                 ".githooks/pre-commit": compliant(prefix=["#!/usr/bin/env bash"], body="exit 0")}
+        self.assertNotIn("headers.required", self.headers(files)[1])
+
+    def test_mdx_astro_git_hooks_and_codeowners_without_header_or_footer_are_reported(self):
+        files = {"apps/web/a.mdx": "# Title\n", "apps/web/b.astro": astro_component(footer=False), ".githooks/pre-push": "#!/usr/bin/env bash\nexit 0\n",
+                 ".github/CODEOWNERS": "* @owner\n"}
+        repository = self.repository(header_exempt=(), only={**BASE_FILES, **documents(), **files})
+        _, text = self.run_tsv(repository)
+        reported = {line.split("\t")[1] for line in text.splitlines() if line.startswith("headers.required")}
+        self.assertEqual(reported, set(files))
 
 
 class AddHeadersTests(CheckerCase):
@@ -180,6 +200,17 @@ class AddHeadersTests(CheckerCase):
         done = self.tool(repository, "--write", "--year", "2026", "b.md")
         self.assertEqual(done.returncode, 0)
         self.assertEqual(self.read(repository, "a.py"), "#!/usr/bin/env python3\nprint(1)\n")
+
+    def test_astro_and_mdx_get_the_header_and_footer_in_their_syntax(self):
+        repository = self.bare(**{"d.astro": "---\nconst a = 1;\n---\n<p>{a}</p>\n", "e.astro": "<p>x</p>\n", "f.mdx": "---\ntitle: x\n---\n\n# F\n"})
+        self.assertEqual(self.tool(repository, "--write", "--year", "2026").returncode, 0)
+        astro = self.read(repository, "d.astro")
+        self.assertTrue(astro.startswith("---\n// Copyright (c) 2026 Danaco Official"))
+        self.assertTrue(astro.rstrip().endswith("{/* Support: support@danaco-group.pl */}"))
+        self.assertTrue(self.read(repository, "e.astro").startswith("---\n// Copyright (c) 2026 Danaco Official"))
+        self.assertTrue(self.read(repository, "f.mdx").startswith("---\ntitle: x\n---\n{/* Copyright (c) 2026 Danaco Official"))
+        repository.add()
+        self.assertNotIn("headers.required", repository.run("--full")[1])
 
     def test_crlf_endings_are_preserved(self):
         repository = self.bare(**{"a.py": "print(1)\r\n"})

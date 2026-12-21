@@ -6,7 +6,7 @@
 # Responsibility:   Tests of the layer 1 checks: compliant and non-compliant trees, modes, exceptions, staged subset, speed.
 # Dependencies:     tools/standard/check-project-standard.py, git
 # Author:           Danaco Official
-# Version:          1.0.0
+# Version:          1.0.1
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy kontroli standardu projektu (warstwa 1) na tymczasowych repozytoriach git."""
 import contextlib
@@ -19,13 +19,21 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 for _name in [name for name in os.environ if name.startswith("GIT_")]:
     del os.environ[_name]
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 CHECKER = os.path.join(HERE, "..", "..", "tools", "standard", "check-project-standard.py")
+# Testy używają przykładowych nazw hosta podanych w zmiennej kontroli, więc plik nie zawiera nazw ani ścieżek żadnego serwera
+# i przechodzi kontrolę standardu także w repozytorium globalnym (host_independent).
+ROOT = "example-root"
+SERVER = "example-server"
+os.environ["DANACO_PROJECT_STANDARD_HOST_NAMES"] = f"/{ROOT},/etc/example,/example-users,{ROOT},{SERVER}"
 SPEC = importlib.util.spec_from_file_location("check_project_standard", CHECKER)
+if SPEC is None or SPEC.loader is None:
+    raise ImportError(f"nie można wczytać kontrolera standardu: {CHECKER}")
 checker = importlib.util.module_from_spec(SPEC)
 sys.dont_write_bytecode = True
 sys.modules["check_project_standard"] = checker
@@ -108,7 +116,7 @@ class HostPathTests(CheckerCase):
         return [rule for rule in repository.run("--full")[1] if rule == "host.paths"]
 
     def test_domain_and_url_with_the_host_name_are_compliant(self):
-        for source in ("url = https://pulse.danaco-nexus.pl/start\n", 'a = "//danaco-nexus.pl"\n', "see https://danaco-nexus.pl/docs\n"):
+        for source in ("url = https://pulse." + ROOT + ".pl/start\n", 'a = "//' + ROOT + '.pl"\n', "see https://" + ROOT + ".pl/docs\n"):
             self.assertEqual(self.host_rules(source), [], source)
 
     def test_application_routes_under_home_are_compliant(self):
@@ -116,13 +124,58 @@ class HostPathTests(CheckerCase):
             self.assertEqual(self.host_rules(source), [], source)
 
     def test_server_paths_are_violations(self):
-        for source in ("path = /danaco-nexus/danaco-projects\n", 'p = "/danaco-nexus/x"\n', "PATH=/usr/bin:/danaco-nexus/bin\n", "cat /etc/danaco/x\n",
-                       'dir = "/home/ubuntu/work"\n', "(/srv/data)\n", "x=/danaco-users/a\n"):
+        for source in ("path = /" + ROOT + "/projects\n", 'p = "/' + ROOT + '/x"\n', "PATH=/usr/bin:/" + ROOT + "/bin\n", "cat /etc/" + "example/x\n",
+                       'dir = "/home/' + 'ubuntu/work"\n', "(/" + "srv/data)\n", "x=/" + "example-users/a\n"):
             self.assertEqual(self.host_rules(source), ["host.paths"], source)
 
     def test_host_names_are_violations_but_not_parts_of_domains(self):
-        self.assertEqual(self.host_rules("host = danaco-server\n"), ["host.paths"])
-        self.assertEqual(self.host_rules("host = x.danaco-server.pl\n"), [])
+        self.assertEqual(self.host_rules("host = " + SERVER + "\n"), ["host.paths"])
+        self.assertEqual(self.host_rules("host = x." + SERVER + ".pl\n"), [])
+
+
+class HookEnvironmentTests(CheckerCase):
+    def hook_run(self, directory, repository, extra_environment):
+        """Funkcja uruchamia kopię kontroli tak jak hook git: ze zmiennymi wskazującymi repozytorium i w podanym katalogu bieżącym."""
+        environment = {**os.environ, **extra_environment}
+        done = subprocess.run([sys.executable, "-I", os.path.join(repository.root, "tools", "standard", "check-project-standard.py"), "--full"],
+                              cwd=directory, capture_output=True, text=True, check=False, env=environment)
+        return done.returncode, done.stderr
+
+    def installed(self):
+        repository = self.repository()
+        target = os.path.join(repository.root, "tools", "standard")
+        os.makedirs(target)
+        for name in ("check-project-standard.py", "polish-members.txt"):
+            with open(os.path.join(HERE, "..", "..", "tools", "standard", name), encoding="utf-8") as source, open(os.path.join(target, name), "w", encoding="utf-8") as stream:
+                stream.write(source.read())
+        repository.add()
+        return repository
+
+    def test_relative_git_dir_set_by_a_hook_does_not_change_the_root(self):
+        repository = self.installed()
+        code, summary = self.hook_run(os.path.join(repository.root, "tools", "standard"), repository, {"GIT_DIR": ".git"})
+        self.assertEqual(code, 0, summary)
+        self.assertIn("profil aplikacja", summary)
+
+    def test_absolute_git_dir_and_work_tree_of_another_repository_are_ignored(self):
+        repository = self.installed()
+        other = self.repository(mode="report")
+        code, summary = self.hook_run(other.root, repository, {"GIT_DIR": os.path.join(other.root, ".git"), "GIT_WORK_TREE": other.root})
+        self.assertEqual(code, 0, summary)
+        self.assertIn("tryb block", summary)
+
+    def test_root_is_found_from_an_unrelated_current_directory(self):
+        repository = self.installed()
+        with tempfile.TemporaryDirectory() as outside:
+            code, summary = self.hook_run(outside, repository, {})
+        self.assertEqual(code, 0, summary)
+
+    def test_git_environment_drops_the_location_variables_and_keeps_the_index(self):
+        with mock.patch.dict(os.environ, {"GIT_DIR": ".git", "GIT_WORK_TREE": "x", "GIT_INDEX_FILE": "/tmp/index"}):
+            environment = checker.git_environment("/some/root")
+        self.assertNotIn("GIT_DIR", environment)
+        self.assertNotIn("GIT_WORK_TREE", environment)
+        self.assertEqual(environment["GIT_INDEX_FILE"], "/tmp/index")
 
 
 class RootDetectionTests(CheckerCase):
@@ -265,7 +318,7 @@ class ViolationTests(CheckerCase):
         self.assertEqual(repository.run("--full")[1], [])
 
     def test_host_paths_only_in_host_independent_repositories(self):
-        text = "Ścieżka /" + "danaco-nexus/projekty i host " + "danaco-server.\n"
+        text = "Ścieżka /" + ROOT + "/projekty i host " + SERVER + ".\n"
         self.assertViolation("host.paths", host_independent=True, late={"docs/setup.md": text})
         repository = self.repository(host_independent=False)
         repository.write("docs/setup.md", text)
@@ -274,7 +327,7 @@ class ViolationTests(CheckerCase):
 
     def test_host_paths_ignore_product_names_and_marker(self):
         repository = self.repository(host_independent=True)
-        repository.write("docs/setup.md", "Repozytorium danaco-nexus-1.0 i github.com/DanacoOfficial/danaco-" "nexus-pulse.\n"
+        repository.write("docs/setup.md", "Repozytorium " + ROOT + "-1.0 i github.com/DanacoOfficial/" + ROOT + "-pulse.\n"
                          "Przykład /srv/app standard-ok\n")
         repository.add()
         self.assertEqual(repository.run("--full")[1], [])

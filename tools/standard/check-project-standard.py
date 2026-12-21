@@ -7,7 +7,7 @@
 # Responsibility:   Layer 1 of the project standard checks: layout, names, phase documents, one-off scripts, untracked files, host paths.
 # Dependencies:     git, python3 (standard library only)
 # Author:           Danaco Official
-# Version:          1.1.0, 2026-12-05
+# Version:          1.1.2, 2026-12-14
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola zgodności repozytorium ze standardem projektu Danaco (warstwa 1).
 
@@ -29,7 +29,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, Iterable
 
-STANDARD_VERSION = "1.1.0"
+STANDARD_VERSION = "1.3.0"
 CONFIG_FILE = ".github/project-standard.json"
 EXCEPTIONS_FILE = ".github/standard-exceptions.tsv"
 MEMBERS_FILE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "polish-members.txt")
@@ -42,25 +42,38 @@ HASH_EXTENSIONS = {".py", ".sh", ".bash", ".toml", ".yaml", ".yml", ".ini", ".cf
 MARKUP_EXTENSIONS = {".md", ".html", ".htm", ".xml", ".svg"}
 SLASH_EXTENSIONS = {".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx", ".scss", ".go", ".rs", ".c", ".h", ".cpp", ".java", ".kt", ".swift", ".php"}
 DASH_EXTENSIONS = {".sql", ".lua"}
-HASH_FILE_NAMES = {".gitignore", ".gitattributes", ".editorconfig"}
+HASH_FILE_NAMES = {".gitignore", ".gitattributes", ".editorconfig", "CODEOWNERS"}
+#: Katalogi, których pliki bez rozszerzenia są skryptami powłoki z komentarzem `#` (haki git).
+HASH_DIRECTORIES = (".githooks/",)
+#: Dokumenty MDX: komentarz wyrażenia JSX, nagłówek po bloku front matter.
+JSX_EXTENSIONS = {".mdx"}
+#: Komponenty Astro: nagłówek jako komentarze `//` w skrypcie komponentu (front matter), stopka jako komentarz wyrażenia JSX w szablonie.
+ASTRO_EXTENSION = ".astro"
+JSX_COMMENT = ("{/* ", " */}")
 HEADER_COPYRIGHT = re.compile(r"^Copyright \(c\) \d{4} Danaco Official \| Danaco Holding Group Sp\. z o\.o\. All rights reserved\.$")
 HEADER_LICENSE = "Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl"
 HEADER_CONTACT = "https://github.com/DanacoOfficial | support@danaco-group.pl"
 FOOTER_CONTACT = "Support: support@danaco-group.pl"
+#: Wzorce migracji bazy danych (Drizzle, Alembic, Flyway, Prisma, Rails, własne katalogi migrations): zastosowana migracja ma sumę kontrolną, więc nagłówka się do niej nie dodaje, a jej treści się nie zmienia.
+MIGRATION_PATTERNS = ("migrations/**", "**/migrations/**", "drizzle/**", "**/drizzle/**", "alembic/**", "**/alembic/**", "flyway/**", "**/flyway/**", "db/migrate/**", "**/db/migrate/**")
+#: Wzorce domyślnie wyłączone z reguły nagłówków: migracje, fixtures, dane testowe i pliki danych; wpisy `header_exempt` konfiguracji są dopisywane do tej listy.
+DEFAULT_HEADER_EXEMPT = MIGRATION_PATTERNS + ("fixtures/**", "**/fixtures/**", "testdata/**", "**/testdata/**", "test-data/**", "**/test-data/**", "seed/**", "**/seed/**", "seeds/**", "**/seeds/**",
+                                              "__snapshots__/**", "**/__snapshots__/**", "*.csv", "**/*.csv", "*.tsv", "**/*.tsv", "*.ndjson", "**/*.ndjson", "*.jsonl", "**/*.jsonl")
 HEADER_FIELDS = ("Module", "Responsibility", "Dependencies", "Author", "Version", "License")
 GENERATED_MARKER = re.compile(r"@generated\b|Code generated .* DO NOT EDIT|Plik wygenerowany|Wygenerowano automatycznie|Nie edytuj ręcznie", re.IGNORECASE)
 GENERATED_SCAN_LINES = 12
 MINIFIED_LINE_LENGTH = 3000
 CODING_LINE = re.compile(r"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+")
 
-#: Katalogi wymagane przez profil (standard projektów, rozdział 2.3); alternatywa w krotce oznacza „jeden z”.
+#: Katalogi wymagane przez profil (standard projektów, rozdział 2.3); alternatywa w krotce oznacza „jeden z”. Wartości profili są nazwami ustalonymi przez Danaco Official jako dane (właściwość `profil` repozytorium), więc znacznik nazwy-ok nie oznacza nazwy do zmiany.
+ARCHIVE_PROFILE = "archiwum"  # nazwy-ok
 PROFILES: dict[str, tuple] = {
     "aplikacja": ("apps", "deploy", "docs", "tests"),
     "usluga": ("services", "deploy", "docs", "tests"),
     "wieloskladnikowy": ("apps", "services", "packages", "contracts", "deploy", "docs", "tests"),
     "biblioteka": (("packages", "crates"), "docs", "tests"),
     "konfiguracja": ("docs", "tests"),
-    "archiwum": (),
+    ARCHIVE_PROFILE: (),
 }
 REQUIRED_FILES = ("README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "LICENSE", ".gitignore", ".github/CODEOWNERS")
 ROOT_DIRECTORIES = {"apps", "services", "packages", "crates", "contracts", "databases", "tests", "docs", "design", "deploy", "tools",
@@ -87,12 +100,12 @@ TRANSIENT_ALLOWED = {"release-notes"}
 #: Ścieżka hosta to segment ścieżki bezwzględnej: ukośnik stoi na początku wiersza albo po białym znaku, cudzysłowie, `=`, `:`, nawiasie lub przecinku, ale nie po znaku nazwy
 #: (część adresu URL albo nazwy domeny) ani po innym ukośniku (`//domena`).
 PATH_START = r"(?:^|(?<=[\s\"'`=:(\[,{<]))"
-HOST_PATTERNS = (
-    re.compile(PATH_START + r"/danaco-nexus(?![\w-])"), re.compile(PATH_START + r"/etc/danaco(?![\w-])"), re.compile(PATH_START + r"/srv/"),
-    re.compile(PATH_START + r"/danaco-users(?![\w-])"),
-    re.compile(PATH_START + r"/home/[a-z][\w.-]*/[\w.~-]"), re.compile(PATH_START + r"/root/"),
-    re.compile(r"(?<![\w/.-])danaco-(?:nexus|server|kvm-gra2)(?![\w.-])"))
-HOST_GREP = r"/danaco-nexus|/etc/danaco|/srv/|/danaco-users|/home/[a-z]|/root/|danaco-(nexus|server|kvm-gra2)"
+#: Wzorce ogólne ścieżek kont i usług, wspólne dla każdego hosta.
+GENERIC_HOST_PATTERNS = (re.compile(PATH_START + r"/srv/"), re.compile(PATH_START + r"/home/[a-z][\w.-]*/[\w.~-]"), re.compile(PATH_START + r"/root/"))
+GENERIC_HOST_GREP = (r"/srv/", r"/home/[a-z]", r"/root/")
+#: Zmienna środowiska z nazwami hosta oddzielonymi przecinkami: wpis z ukośnikiem na początku to ścieżka, pozostałe to nazwy serwerów.
+#: Nazwy konkretnego serwera nie leżą w repozytorium; na serwerze Danaco ustawia je weryfikacja danaco-git-test.
+HOST_NAMES_VARIABLE = "DANACO_PROJECT_STANDARD_HOST_NAMES"
 IGNORE_MARKER = "standard-ok"
 
 PHASE_NAME_PATTERNS = (
@@ -163,8 +176,8 @@ class ConfigError(Exception):
 
 
 def git_environment(root: str) -> dict[str, str]:
-    """Środowisko git bez blokad indeksu i z zaufanym katalogiem repozytorium (kontrola może działać z konta innego niż właściciel)."""
-    return {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": root}
+    """Środowisko git bez blokad indeksu i z zaufanym katalogiem repozytorium (kontrola może działać z konta innego niż konto pliku katalogu repozytorium)."""
+    return {**environment_without_git_location(), "GIT_OPTIONAL_LOCKS": "0", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": root}
 
 
 def fold(text: str) -> str:
@@ -192,7 +205,7 @@ def load_config(path: str) -> Config:
         raise ConfigError(f"konfiguracja {path}: tryb musi być jednym z {', '.join(MODES)}")
     return Config(profile=data["profile"], mode=data.get("mode", "block"), host_independent=bool(data.get("host_independent", False)),
                   root_allow=list(data.get("root_allow", [])), case_exempt=list(data.get("case_exempt", [])),
-                  header_exempt=list(data.get("header_exempt", [])))
+                  header_exempt=list(DEFAULT_HEADER_EXEMPT) + list(data.get("header_exempt", [])))
 
 
 def load_exceptions(path: str) -> list[tuple[str, str]]:
@@ -260,11 +273,9 @@ def rule_required(ctx: Context) -> list[Violation]:
             found.append(Violation("layout.required", "/".join(alternatives), 0,
                                    f"brak katalogu wymaganego przez profil {ctx.config.profile}: {' albo '.join(alternatives)}",
                                    "Dodaj katalog z plikiem README.md opisującym jego rolę."))
-    files = REQUIRED_FILES if ctx.config.profile != "archiwum" else ("README.md",)
-    for name in files:
-        if name not in paths:
-            found.append(Violation("layout.required", name, 0, f"brak pliku wymaganego przez standard projektu: {name}",
-                                   "Dodaj plik według szablonu repozytorium Danaco."))
+    files = REQUIRED_FILES if ctx.config.profile != ARCHIVE_PROFILE else ("README.md",)
+    found.extend(Violation("layout.required", name, 0, f"brak pliku wymaganego przez standard projektu: {name}",
+                           "Dodaj plik według szablonu repozytorium Danaco.") for name in files if name not in paths)
     return found
 
 
@@ -474,11 +485,29 @@ def rule_untracked(ctx: Context) -> list[Violation]:
     return found
 
 
+def host_names(value: str | None = None) -> list[str]:
+    """Zwraca nazwy hosta ze zmiennej DANACO_PROJECT_STANDARD_HOST_NAMES (albo z podanej wartości) bez pustych wpisów."""
+    raw = os.environ.get(HOST_NAMES_VARIABLE, "") if value is None else value
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def host_patterns(names: list[str]) -> tuple[list[re.Pattern[str]], str]:
+    """Buduje wzorce reguły host.paths i wyrażenie dla grep z wzorców ogólnych oraz nazw hosta."""
+    patterns = list(GENERIC_HOST_PATTERNS)
+    grep = list(GENERIC_HOST_GREP)
+    for name in names:
+        escaped = re.escape(name)
+        patterns.append(re.compile(PATH_START + escaped + r"(?![\w-])" if name.startswith("/") else r"(?<![\w/.-])" + escaped + r"(?![\w.-])"))
+        grep.append(re.sub(r"([.^$*+?()\[\]{}|\\])", r"\\\1", name))
+    return patterns, "|".join(grep)
+
+
 def rule_host_paths(ctx: Context) -> list[Violation]:
     """Reguła host.paths zakazuje w repozytoriach globalnych ścieżek hosta, nazw serwerów i katalogów kont."""
     if not ctx.config.host_independent:
         return []
-    arguments = ["grep", "-I", "-n", "-E", HOST_GREP, "--"]
+    patterns, expression = host_patterns(host_names())
+    arguments = ["grep", "-I", "-n", "-E", expression, "--"]
     scope = [entry.path for entry in ctx.entries] if ctx.staged else ["."]
     output = ctx.run_git(*arguments, *scope) if scope else b""
     found: list[Violation] = []
@@ -487,7 +516,7 @@ def rule_host_paths(ctx: Context) -> list[Violation]:
         number, _, text = rest.partition(":")
         if IGNORE_MARKER in text or path.startswith("tools/standard/"):
             continue
-        for pattern in HOST_PATTERNS:
+        for pattern in patterns:
             if pattern.search(text):
                 found.append(Violation("host.paths", path, int(number) if number.isdigit() else 0,
                                        f"plik {path} zawiera ścieżkę lub nazwę hosta serwera: {pattern.search(text).group(0)}",
@@ -510,7 +539,20 @@ def comment_syntax(path: str) -> tuple[str, str] | None:
         return "/* ", " */"
     if extension in DASH_EXTENSIONS:
         return "-- ", ""
+    if extension in JSX_EXTENSIONS:
+        return JSX_COMMENT
+    if extension == ASTRO_EXTENSION:
+        return "// ", ""
+    if not extension and path.startswith(HASH_DIRECTORIES):
+        return "# ", ""
     return None
+
+
+def footer_syntax(path: str) -> tuple[str, str] | None:
+    """Funkcja zwraca składnię komentarza stopki: komentarz szablonu dla komponentu Astro, w pozostałych plikach składnię nagłówka."""
+    if os.path.splitext(path)[1].lower() == ASTRO_EXTENSION:
+        return JSX_COMMENT
+    return comment_syntax(path)
 
 
 def comment_body(line: str, syntax: tuple[str, str]) -> str | None:
@@ -532,7 +574,9 @@ def header_start(path: str, lines: list[str]) -> int:
         return index + 1
     if extension == ".php" and line.lstrip().startswith("<?php"):
         return index + 1
-    if extension == ".md" and first.strip() == "---":
+    if extension == ASTRO_EXTENSION and first.strip() == "---":
+        return 1
+    if extension in (".md", ".mdx") and first.strip() == "---":
         for position in range(1, len(lines)):
             if lines[position].strip() in ("---", "..."):
                 return position + 1
@@ -573,7 +617,8 @@ def header_problems(path: str, text: str) -> list[str]:
         missing = [name for name in HEADER_FIELDS if name not in names]
         if missing:
             problems.append("w nagłówku brak pól: " + ", ".join(missing))
-    last = [comment_body(line, syntax) or "" for line in [item for item in lines if item.strip()][-3:]]
+    closing = footer_syntax(path) or syntax
+    last = [comment_body(line, closing) or "" for line in [item for item in lines if item.strip()][-3:]]
     if len(last) < 3 or not HEADER_COPYRIGHT.match(last[0]) or last[1] != HEADER_LICENSE or last[2] != FOOTER_CONTACT:
         problems.append("brak stopki producenta (trzy wiersze komentarza na końcu pliku)")
     return problems
@@ -588,9 +633,62 @@ def rule_headers(ctx: Context) -> list[Violation]:
         text = read_text(ctx.root, entry.path)
         if text is None:
             continue
-        for problem in header_problems(entry.path, text):
-            found.append(Violation("headers.required", entry.path, 1, f"plik {entry.path}: {problem}",
-                                   "Uzupełnij nagłówek i stopkę poleceniem tools/standard/add-headers.py --write albo wpisz plik do header_exempt w konfiguracji."))
+        found.extend(Violation("headers.required", entry.path, 1, f"plik {entry.path}: {problem}",
+                               "Uzupełnij nagłówek i stopkę poleceniem tools/standard/add-headers.py --write albo wpisz plik do header_exempt w konfiguracji.")
+                     for problem in header_problems(entry.path, text))
+    return found
+
+
+def is_migration(path: str) -> bool:
+    """Rozpoznaje plik migracji bazy danych po katalogu (migrations, drizzle, alembic, flyway, db/migrate); dokumenty Markdown nie są migracjami."""
+    return not path.endswith(".md") and matches_any(path, MIGRATION_PATTERNS)
+
+
+def migration_references(ctx: Context) -> list[str]:
+    """Zwraca punkty odniesienia zastosowanych migracji: origin/main i najnowszy tag wydania scalony z HEAD (brak commitów albo tagów daje pustą listę)."""
+    if not ctx.run_git("rev-parse", "--verify", "--quiet", "HEAD").strip():
+        return []
+    references = []
+    if ctx.run_git("rev-parse", "--verify", "--quiet", "origin/main^{commit}").strip():
+        references.append("origin/main")
+    tags = ctx.run_git("tag", "--merged", "HEAD", "--sort=-creatordate").decode("utf-8", "replace").split()
+    if tags:
+        references.append(tags[0])
+    return references
+
+
+def moved_paths(ctx: Context, reference: str) -> set[str]:
+    """Zwraca dawne ścieżki plików przeniesionych względem punktu odniesienia (rozpoznanie przeniesienia z podobieństwem treści przez git); przeniesiona migracja nie znika."""
+    listing = ctx.run_git("diff", "--name-status", "-M", "--diff-filter=R", reference).decode("utf-8", "replace")
+    return {row.split("\t")[1] for row in listing.splitlines() if row.startswith("R") and row.count("\t") >= 2}
+
+
+def first_changed_line(diff: str) -> int:
+    """Zwraca numer pierwszego zmienionego wiersza nowej wersji pliku z różnicy w formacie unified (1, gdy zmiana tylko usuwa wiersze)."""
+    match = re.search(r"^@{2} -\S+ \+(\d+)", diff, re.MULTILINE)
+    return max(1, int(match.group(1))) if match else 1
+
+
+def rule_applied_migrations(ctx: Context) -> list[Violation]:
+    """Reguła migrations.applied-changed: treść migracji istniejącej w poprzednim tagu wydania albo w origin/main nie może się zmienić (zastosowana migracja ma sumę kontrolną), a plik nie może zniknąć."""
+    candidates = [entry.path for entry in ctx.entries if is_migration(entry.path)]
+    references = migration_references(ctx) if candidates or not ctx.staged else []
+    found: list[Violation] = []
+    for reference in references:
+        for path in candidates:
+            if not ctx.run_git("ls-tree", "--name-only", reference, "--", path).strip():
+                continue
+            diff = ctx.run_git("diff", "--unified=0", "--no-color", reference, "--", path).decode("utf-8", "replace")
+            if diff.strip():
+                found.append(Violation("migrations.applied-changed", path, first_changed_line(diff), f"migracja {path} istnieje w {reference} i została zmieniona; zastosowana migracja ma sumę kontrolną, więc zmiana jej treści blokuje wdrożenie",
+                                       f"Przywróć treść poleceniem git checkout {reference} -- {path} i dodaj nową migrację z potrzebną zmianą; migracji nie zmienia się po zastosowaniu."))
+        if ctx.staged:
+            continue
+        listed = ctx.run_git("ls-tree", "-r", "--name-only", reference).decode("utf-8", "replace").splitlines()
+        moved = moved_paths(ctx, reference)
+        missing = sorted(item for item in listed if is_migration(item) and item not in moved and not os.path.exists(os.path.join(ctx.root, item)))
+        found.extend(Violation("migrations.applied-changed", path, 1, f"migracja {path} istnieje w {reference}, a w drzewie roboczym jej nie ma",
+                               f"Przywróć plik poleceniem git checkout {reference} -- {path}; zastosowanej migracji się nie usuwa.") for path in missing)
     return found
 
 
@@ -608,6 +706,7 @@ RULES: tuple[tuple[str, bool, Callable[[Context], list[Violation]]], ...] = (
     ("worktree.untracked", False, rule_untracked),
     ("host.paths", True, rule_host_paths),
     ("headers.required", True, rule_headers),
+    ("migrations.applied-changed", True, rule_applied_migrations),
 )
 
 
@@ -629,10 +728,22 @@ def run(root: str, config: Config, exceptions: list[tuple[str, str]], staged: bo
     return violations, timing
 
 
+GIT_LOCATION_VARIABLES = ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES")
+
+
+def environment_without_git_location() -> dict[str, str]:
+    """Funkcja zwraca środowisko bez zmiennych, którymi hook git wskazuje katalog repozytorium (GIT_DIR i podobne), aby korzeń wyznaczało położenie plików."""
+    return {name: value for name, value in os.environ.items() if name not in GIT_LOCATION_VARIABLES}
+
+
 def default_root() -> str:
-    """Wyznacza korzeń repozytorium: najpierw położenie skryptu, potem katalog bieżący, na końcu sam katalog bieżący."""
+    """Funkcja wyznacza korzeń repozytorium: katalog zawierający `tools/standard` ze skryptem (z plikiem konfiguracji), potem `git rev-parse` w środowisku bez GIT_DIR."""
+    script_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+    if os.path.isfile(os.path.join(script_root, CONFIG_FILE)):
+        return script_root
     for directory in (os.path.dirname(os.path.realpath(__file__)), os.getcwd()):
-        done = subprocess.run(["git", "-C", directory, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False)
+        done = subprocess.run(["git", "-C", directory, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False,
+                              env=environment_without_git_location())
         if done.returncode == 0 and done.stdout.strip():
             return done.stdout.strip()
     return os.getcwd()
