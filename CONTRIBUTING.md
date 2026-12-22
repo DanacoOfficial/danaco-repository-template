@@ -15,15 +15,15 @@ Dokument obowiązuje każdego, kto zmienia repozytorium `danaco-repository-templ
 
 ## Przepływ zmiany
 
-1. Gałąź krótkotrwała z `main`, nazwa `<typ>/<opis>` (typ jak w commitach), na przykład `fix/header-check`.
+1. Gałąź krótkotrwała z otwartej gałęzi wydania `release-X.Y.Z`, nazwa `<typ>/<opis>` (typ jak w commitach), na przykład `fix/header-check`.
 2. Commity według Conventional Commits 1.0.0 z podpisem DCO (`git commit -s`); zasady w `docs/conventions/commits.md`.
-3. Hak `pre-commit` i `pre-push` (włączone przez `git config core.hooksPath .githooks`) muszą przechodzić; nie omija się ich
+3. Haki `pre-commit`, `commit-msg` i `pre-push` (włączone przez `git config core.hooksPath .githooks`) muszą przechodzić; nie omija się ich
    opcją `--no-verify`.
-4. Pull request z wypełnionym szablonem. Scalanie wyłącznie przez kolejkę scalania GitHub (merge commit); bezpośredni push do `main`
-   i force-push są zablokowane zestawami reguł.
-5. Testy i kontrole działają wyłącznie lokalnie: przed dodaniem pull requestu do kolejki scalania gałąź jest aktualna względem `main`,
-   a pełna weryfikacja lokalna `tools/git-test/git-test.py --level full` kończy się kodem 0 (opis poziomów w `tools/git-test/README.md`).
-   Po stronie GitHub nie wykonuje się żaden test ani analiza kodu (brak workflow, GitHub Actions wyłączone, brak wymaganych statusów).
+4. Pull request do `release-X.Y.Z` z wypełnionym szablonem, scalany merge commitem. Bezpośredni push do `main` i `release-X.Y.Z` jest
+   zablokowany zestawami reguł. Do `main` wchodzi wyłącznie wydanie (`docs/conventions/branches-and-releases.md`).
+5. Testy i kontrole działają wyłącznie lokalnie. Scalenie wydania do `main` wymaga statusu `danaco/git-test`, który zgłasza pełna
+   weryfikacja `tools/git-test/git-test.py --level full --post-status` (opis poziomów w `tools/git-test/README.md`).
+   Po stronie GitHub nie wykonuje się żaden test ani analiza kodu (brak workflow, GitHub Actions wyłączone).
 6. Kontrola standardu projektu (`tools/standard/check-project-standard.py`) działa w hakach i w pełnej weryfikacji; jej reguły i konfigurację
    opisuje `tools/standard/README.md`. Plików kontroli nie zmienia się lokalnie.
 

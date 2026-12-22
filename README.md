@@ -20,6 +20,9 @@
 
 # Danaco Repository Template
 
+> **Nowy projekt.** Projekt zakłada wyłącznie narzędzie `GitRepository`. Przycisk „Use this template” kopiuje same pliki: bez nazwy projektu,
+> gałęzi wydania, zestawów reguł, etykiet, ustawień bezpieczeństwa i wpisu w katalogu projektów.
+
 Wzorzec repozytorium Danaco: dokumenty, haki i zasady pracy; projekty zakłada narzędzie GitRepository.
 
 ## Status
@@ -39,20 +42,21 @@ pustych katalogów się nie zakłada.
 | `tools/ci/` | skrypty kontroli używane przez haki git i pełną weryfikację |
 | `tools/git-test/` | pełna weryfikacja lokalna: skrypt `git-test.py` z poziomami przekazuje wywołanie pakietowi `danaco_git_test` serwera MCP Danaco (`tools/git-test/README.md`) |
 | `.github/` | szablony zgłoszeń i PR, plik CODEOWNERS, konfiguracja weryfikacji (`git-test.json`, `git-test-exceptions.tsv`) |
-| `.githooks/` | haki `pre-commit` i `pre-push` |
+| `.githooks/` | haki `pre-commit`, `commit-msg` i `pre-push` |
 | `.env.example` | wzór zmiennych środowiska bez wartości |
 
 ## Kontrole
 
 - Hak `pre-commit`: nagłówki plików, `tools/git-test/git-test.py --level pre-commit` (analiza statyczna zmienionych plików, konfigurowalność, standard projektu, gitleaks na zmianach w indeksie).
+- Hak `commit-msg`: format komunikatu commita i podpis DCO.
 - Hak `pre-push`: gitleaks na wypychanym zakresie, `tools/git-test/git-test.py --level pre-push` (testy dotknięte zmianą) i `tests/run-all.sh`.
-- Przed dodaniem pull requestu do kolejki scalania: gałąź aktualna względem `main` i `tools/git-test/git-test.py --level full` z kodem 0. Kontrole działają wyłącznie lokalnie: GitHub Actions jest wyłączony, a zestaw reguł nie wymaga statusów commitów.
+- Przed scaleniem wydania do `main`: `tools/git-test/git-test.py --level full --post-status` na głowie `release-X.Y.Z`; zestaw reguł wymaga statusu `danaco/git-test`. Kontrole działają wyłącznie lokalnie, GitHub Actions jest wyłączony.
 - Haki włącza polecenie `git config core.hooksPath .githooks` (narzędzie `GitRepository` robi to w `repository/`).
 
 ## Praca na kodzie
 
 Gałęzie, commity, wydania i nazewnictwo opisują dokumenty w `docs/conventions/`, a zasady wkładu `CONTRIBUTING.md`.
-Zmiany trafiają do `main` wyłącznie przez pull request i kolejkę scalania.
+Zmiany trafiają przez pull request do gałęzi `release-X.Y.Z`, a do `main` wchodzi wyłącznie sprawdzone wydanie.
 
 ## Bezpieczeństwo
 
