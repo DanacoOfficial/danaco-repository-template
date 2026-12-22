@@ -66,7 +66,7 @@ class Repository:
         with open(full, "w", encoding="utf-8") as stream:
             stream.write(text)
         if executable:
-            os.chmod(full, 0o755)
+            os.chmod(full, 0o700)
 
     def add(self):
         subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
