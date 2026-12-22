@@ -22,6 +22,12 @@ Format według [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), w
 - Szablon repozytorium Danaco (profil `wieloskladnikowy`): dokumenty społeczności, zasady pracy w `docs/conventions/`,
   pełna weryfikacja lokalna, haki git i test układu repozytorium.
 
+### Changed
+
+- Jedyną blokadą na GitHub jest zakaz usunięcia gałęzi `main`. Hak `pre-commit` wypisuje ustalenia bez zatrzymywania commita, a hak
+  `pre-push` skanuje sekrety i przypomina o pull requeście przy push do `main`. Własne kontrole projektu leżą w `.githooks/project/`.
+- Szablon ma przepis wydania `.github/release.json` i opisy wydań w `docs/releases/`.
+
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- Support: support@danaco-group.pl -->

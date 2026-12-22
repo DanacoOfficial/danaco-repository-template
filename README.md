@@ -49,8 +49,8 @@ pustych katalogów się nie zakłada.
 
 - Hak `pre-commit`: nagłówki plików, `tools/git-test/git-test.py --level pre-commit` (analiza statyczna zmienionych plików, konfigurowalność, standard projektu, gitleaks na zmianach w indeksie).
 - Hak `commit-msg`: format komunikatu commita i podpis DCO.
-- Hak `pre-push`: gitleaks na wypychanym zakresie, `tools/git-test/git-test.py --level pre-push` (testy dotknięte zmianą) i `tests/run-all.sh`.
-- Przed scaleniem wydania do `main`: `tools/git-test/git-test.py --level full --post-status` na głowie `release-X.Y.Z`; zestaw reguł wymaga statusu `danaco/git-test`. Kontrole działają wyłącznie lokalnie, GitHub Actions jest wyłączony.
+- Hak `pre-push`: gitleaks na wypychanym zakresie, raport obszaru `config` bez blokady i własne kontrole projektu z `.githooks/project/`.
+- Przed scaleniem wydania do `main`: `tools/git-test/git-test.py --level full --post-status` na głowie `release-X.Y.Z`; wydanie wymaga statusu `danaco/git-test`. Kontrole działają wyłącznie lokalnie, GitHub Actions jest wyłączony.
 - Haki włącza polecenie `git config core.hooksPath .githooks` (narzędzie `GitRepository` robi to w `repository/`).
 
 ## Praca na kodzie
