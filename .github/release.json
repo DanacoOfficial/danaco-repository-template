@@ -1,0 +1,29 @@
+{
+  "schema": "danaco.repository-release/1",
+  "title": "Danaco Repository Template",
+  "public_repository": "",
+  "changelog": "CHANGELOG.md",
+  "site": "",
+  "announcement_category": "",
+  "build": {
+    "not_applicable": "Szablon repozytorium nie ma plików do zbudowania."
+  },
+  "deploy": {
+    "not_applicable": "Szablon repozytorium nie działa na serwerze."
+  },
+  "channels": {
+    "not_applicable": "Szablon repozytorium nie jest pakietem w katalogach programów."
+  },
+  "website": {
+    "not_applicable": "Szablon repozytorium nie ma strony produktu."
+  },
+  "search": {
+    "not_applicable": "Szablon repozytorium nie ma strony produktu."
+  },
+  "group": {
+    "not_applicable": "Szablon repozytorium nie jest produktem na stronie Danaco Group."
+  },
+  "install": {
+    "not_applicable": "Szablon repozytorium nie jest instalowany; projekty zakłada narzędzie GitRepository."
+  }
+}

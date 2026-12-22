@@ -6,7 +6,7 @@
 <!-- Responsibility:   States the rules of contributing to Danaco Repository Template. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0, 2026-12-22 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Zasady wkładu
@@ -19,8 +19,8 @@ Dokument obowiązuje każdego, kto zmienia repozytorium `danaco-repository-templ
 2. Commity według Conventional Commits 1.0.0 z podpisem DCO (`git commit -s`); zasady w `docs/conventions/commits.md`.
 3. Haki `pre-commit`, `commit-msg` i `pre-push` (włączone przez `git config core.hooksPath .githooks`) muszą przechodzić; nie omija się ich
    opcją `--no-verify`.
-4. Pull request do `release-X.Y.Z` z wypełnionym szablonem, scalany merge commitem. Bezpośredni push do `main` i `release-X.Y.Z` jest
-   zablokowany zestawami reguł. Do `main` wchodzi wyłącznie wydanie (`docs/conventions/branches-and-releases.md`).
+4. Pull request do `release-X.Y.Z` z wypełnionym szablonem, scalany merge commitem. Do `main` wchodzi
+   wyłącznie wydanie albo hotfix (`docs/conventions/branches-and-releases.md`).
 5. Testy i kontrole działają wyłącznie lokalnie. Scalenie wydania do `main` wymaga statusu `danaco/git-test`, który zgłasza pełna
    weryfikacja `tools/git-test/git-test.py --level full --post-status` (opis poziomów w `tools/git-test/README.md`).
    Po stronie GitHub nie wykonuje się żaden test ani analiza kodu (brak workflow, GitHub Actions wyłączone).

@@ -7,11 +7,11 @@
 # Responsibility:   Checks the branches of the GitHub repository and the bases of its open pull requests against the branch rules.
 # Dependencies:     gh
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0, 2026-12-22
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 # Kontrola zasad gałęzi z docs/conventions/branches-and-releases.md: jedna otwarta gałąź release-X.Y.Z, brak gałęzi release/<nazwa>,
-# każda inna gałąź jest głową otwartego pull requestu do gałęzi wydania, a do main celuje wyłącznie gałąź wydania.
+# każda inna gałąź jest głową otwartego pull requestu do gałęzi wydania, a do main celuje wyłącznie gałąź wydania albo hotfix/<opis>.
 # Użycie: check-branches.sh [ORGANIZACJA/NAZWA] (domyślnie repozytorium GitHub katalogu bieżącego). Kody wyjścia: 0 zgodne, 1 naruszenie.
 set -euo pipefail
 
@@ -35,15 +35,17 @@ while IFS= read -r branch; do
   if [ "$branch" = main ] || grep -Eq "$release_pattern" <<<"$branch"; then
     continue
   fi
+  target=$release
+  [[ "$branch" != hotfix/* ]] || target=main
   if [[ "$branch" == release/* ]]; then
     fail "gałąź $branch ma postać release/<nazwa>; gałąź wydania to release-X.Y.Z"
-  elif ! awk -v head="$branch" -v base="$release" '$2 == head && $3 == base { found = 1 } END { exit !found }' <<<"$pulls"; then
-    fail "gałąź $branch nie jest głową otwartego pull requestu do $release"
+  elif ! awk -v head="$branch" -v base="$target" '$2 == head && $3 == base { found = 1 } END { exit !found }' <<<"$pulls"; then
+    fail "gałąź $branch nie jest głową otwartego pull requestu do $target"
   fi
 done <<<"$branches"
 
 while read -r number head base; do
-  if [ "$base" = main ] && [ "$head" != "$release" ]; then
+  if [ "$base" = main ] && [ "$head" != "$release" ] && [[ "$head" != hotfix/* ]]; then
     fail "pull request #$number celuje do main; zmień bazę: gh pr edit $number --base $release"
   fi
 done <<<"$pulls"

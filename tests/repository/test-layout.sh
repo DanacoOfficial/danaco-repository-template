@@ -7,7 +7,7 @@
 # Responsibility:   Checks the layout of the repository against the template and its profile.
 # Dependencies:     tools/standard/check-project-standard.py
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0, 2026-12-22
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 # Test zgodności repozytorium z szablonem Danaco: pliki wymagane, katalogi profilu, nagłówki i brak niedozwolonych katalogów.
@@ -36,7 +36,7 @@ grep -Eq '^\* +@' .github/CODEOWNERS || fail "CODEOWNERS bez właściciela dla w
 for forbidden in materials artifacts; do
   [ ! -e "$forbidden" ] || fail "katalog niedozwolony w repozytorium: $forbidden"
 done
-python3 -I tools/standard/check-project-standard.py --full --mode block >/dev/null || fail "repozytorium niezgodne ze standardem projektu (tools/standard/check-project-standard.py)"
+python3 -I tools/standard/check-project-standard.py --full >/dev/null || fail "repozytorium niezgodne ze standardem projektu (tools/standard/check-project-standard.py)"
 
 if [ "$failures" -ne 0 ]; then
   exit 1
