@@ -32,9 +32,9 @@ w którym leży skrypt, niezależnie od bieżącego katalogu i zmiennych `GIT_*`
 ```text
 python3 -I tools/git-test/git-test.py --level pre-commit   # hak pre-commit: zmiany w indeksie
 python3 -I tools/git-test/git-test.py --level pre-push     # hak pre-push: pliki zmienione względem gałęzi bazowej, commity, testy dotknięte zmianą
-python3 -I tools/git-test/git-test.py --level full         # przed dodaniem do kolejki scalania: wszystkie obszary zakresu full
+python3 -I tools/git-test/git-test.py --level full         # pełna weryfikacja: wszystkie obszary zakresu full
 python3 -I tools/git-test/git-test.py --level release      # pełna weryfikacja z audytem zależności i testami niestabilnymi
-python3 -I tools/git-test/git-test.py --level full --post-status   # informacyjny status commita danaco/git-test dla HEAD
+python3 -I tools/git-test/git-test.py --level full --post-status   # status commita danaco/git-test dla HEAD, wymagany do scalenia wydania
 python3 -I tools/git-test/git-test.py --level full --only 5        # tylko wybrane obszary, etapy albo numery etapów
 python3 -I tools/git-test/git-test.py --list-areas                 # obszary, etapy i zmienne konfiguracji bez uruchamiania
 ```
@@ -59,7 +59,7 @@ dlatego wariant nie jest wymaganą kontrolą scalania.
 | `--base` | gałąź bazowa porównań | `DANACO_CODE_MCP_GIT_TEST_BASE`, pole `base`, `origin/main` |
 | `--mutation-scope` | `changed` (pliki zmienione względem bazy) albo `all` (całe repozytorium) w zakresie `full` | `changed` |
 | `--json`, `--format json` | wynik maszynowy z polami `passed`, `level`, `result_mode`, `findings_total`, `by_rule`, `results` | tekst |
-| `--post-status`, `--target-url` | informacyjny status commita `danaco/git-test` i adres raportu | brak |
+| `--post-status`, `--target-url` | status commita `danaco/git-test` i adres raportu | brak |
 
 Kody wyjścia: 0 zaliczone albo tryb `report`, 1 niepowodzenie w trybie `block`, 2 błąd wywołania, konfiguracji, zgłoszenia statusu albo brak pakietu.
 Brak wymaganego programu daje krok `missing` (niesprawdzone): w trybie `block` zakresów `full` i `release` jest niepowodzeniem, w pozostałych przypadkach
@@ -130,8 +130,9 @@ Pozostałe nazwy etapów są nazwami obszarów.
 
 `--post-status` zgłasza status `danaco/git-test` (stan `success` albo `failure`, opis do 140 znaków) dla commita HEAD programem `gh api`
 w repozytorium GitHub z adresu zdalnego `origin`. Status wymaga poziomu `full` albo `release` bez `--only` i `--areas` oraz drzewa roboczego bez
-niezatwierdzonych zmian; każda przeszkoda daje kod 2. Status ma charakter informacyjny: zestaw reguł gałęzi `main` nie wymaga statusów
-commitów, a o dodaniu pull requestu do kolejki scalania decyduje kod 0 weryfikacji lokalnej.
+niezatwierdzonych zmian; każda przeszkoda daje kod 2. W repozytorium z gałęzią wydania `release-X.Y.Z` zestaw reguł wymaga tego
+statusu w stanie `success`, więc wydanie wchodzi do `main` dopiero po zaliczonej weryfikacji; w repozytorium z kolejką scalania status jest
+informacyjny, a o dodaniu pull requestu do kolejki decyduje kod 0 weryfikacji.
 
 ## Konfiguracja
 
