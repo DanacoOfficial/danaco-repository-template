@@ -50,7 +50,7 @@ pustych katalogów się nie zakłada.
 - Hak `pre-commit`: nagłówki plików, `tools/git-test/git-test.py --level pre-commit` (analiza statyczna zmienionych plików, konfigurowalność, standard projektu, gitleaks na zmianach w indeksie).
 - Hak `commit-msg`: format komunikatu commita i podpis DCO.
 - Hak `pre-push`: gitleaks na wypychanym zakresie, raport obszaru `config` bez blokady i własne kontrole projektu z `.githooks/project/`; push na `main` dostaje przypomnienie o pull requeście.
-- Przed scaleniem wydania do `main`: `tools/git-test/git-test.py --level full --post-status` na głowie `release-X.Y.Z`; wynik jest zgłaszany jako status `danaco/git-test`, a niezielony wynik jest ostrzeżeniem, o którym decyduje Danaco Official. Kontrole działają wyłącznie lokalnie, GitHub Actions jest wyłączony.
+- Przed scaleniem wydania do `main`: `tools/git-test/git-test.py --level full --post-status` na głowie `release-X.Y.Z`; wynik jest zgłaszany jako status `danaco/git-test`, a niezielony wynik jest ostrzeżeniem, o którym decyduje Danaco Official. Linux i Windows są budowane i testowane na maszynach serwera; GitHub Actions jest domyślnie wyłączone i tylko w projekcie, który tego potrzebuje, służy do macOS albo na czas zajętych maszyn.
 - Haki włącza polecenie `git config core.hooksPath .githooks` (narzędzie `GitRepository` robi to w `repository/`).
 
 ## Praca na kodzie

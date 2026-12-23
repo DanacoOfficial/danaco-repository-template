@@ -6,7 +6,7 @@
 <!-- Responsibility:   States the rules of contributing to Danaco Repository Template. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0, 2026-12-23 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Zasady wkładu
@@ -21,9 +21,9 @@ Dokument obowiązuje każdego, kto zmienia repozytorium `danaco-repository-templ
    opcją `--no-verify`.
 4. Pull request do `release-X.Y.Z` z wypełnionym szablonem, scalany jako jedna rewizja (`gh pr merge <numer> --squash`), bez przeglądu i
    zatwierdzeń opiekuna. Do `main` wchodzi wyłącznie wydanie albo hotfix, też przez pull request (`docs/conventions/branches-and-releases.md`).
-5. Testy i kontrole działają wyłącznie lokalnie. Wynik pełnej weryfikacji `tools/git-test/git-test.py --level full --post-status` (opis poziomów
+5. Testy i kontrole działają na serwerze Danaco. Wynik pełnej weryfikacji `tools/git-test/git-test.py --level full --post-status` (opis poziomów
    w `tools/git-test/README.md`) jest raportem: niezielona kontrola przed wydaniem jest ostrzeżeniem, a o publikacji decyduje Danaco Official.
-   Po stronie GitHub nie wykonuje się żaden test ani analiza kodu (brak workflow, GitHub Actions wyłączone).
+   Linux i Windows są budowane i testowane na maszynach serwera; GitHub Actions jest domyślnie wyłączone i tylko w projekcie, który tego potrzebuje, służy do macOS albo na czas zajętych maszyn.
 6. Kontrola standardu projektu (`tools/standard/check-project-standard.py`) działa w hakach i w pełnej weryfikacji; jej reguły i konfigurację
    opisuje `tools/standard/README.md`. Plików kontroli nie zmienia się lokalnie.
 
