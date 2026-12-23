@@ -4,18 +4,32 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           .githooks/pre-commit
-# Responsibility:   Pre-commit hook: runs the pre-commit level of the local verification (headers, static analysis, configurability, standard, gitleaks).
-# Dependencies:     tools/git-test/git-test.py
+# Responsibility:   Pre-commit hook: adds the producer header to the staged files that lack it, then runs the pre-commit level of the local verification (headers, static analysis, configurability, standard, gitleaks).
+# Dependencies:     tools/standard/add-headers.py, tools/git-test/git-test.py
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0, 2026-12-23
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-# Hak pre-commit: poziom pre-commit pełnej weryfikacji lokalnej (kilka sekund) na zmianach w indeksie. Ustalenia są wypisywane i nie
-# zatrzymują commita; odrzucić go mogą tylko własne kontrole projektu.
+# Hak pre-commit: plik w indeksie bez nagłówka producenta dostaje go z tools/standard/add-headers.py (nagłówek jest uzupełniany, a nie wymagany),
+# potem działa poziom pre-commit pełnej weryfikacji lokalnej (kilka sekund) na zmianach w indeksie. Ustalenia są wypisywane i nie zatrzymują
+# commita; odrzucić go mogą tylko własne kontrole projektu.
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
+
+# Pliki z niezaindeksowanymi zmianami są pomijane: dodanie nagłówka zaindeksowałoby te zmiany.
+header_files=()
+while IFS= read -r -d '' file; do
+  if git diff --quiet -- "$file"; then
+    header_files+=("$file")
+  fi
+done < <(git diff --cached --name-only --diff-filter=AM -z)
+if [ "${#header_files[@]}" -gt 0 ] && [ -f tools/standard/add-headers.py ]; then
+  version=$(sed -n 's/^## \[\([0-9][0-9.]*\)\].*/\1/p' CHANGELOG.md 2>/dev/null | head -n 1 || true)
+  python3 -I tools/standard/add-headers.py --root "$root" --write --version "${version:-0.1.0}" "${header_files[@]}" >/dev/null 2>&1 || true
+  git add -- "${header_files[@]}"
+fi
 
 python3 -I tools/git-test/git-test.py --root "$root" --level pre-commit --mode report
 

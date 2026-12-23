@@ -6,7 +6,7 @@
 <!-- Responsibility:   Branch model, protection of main and releases. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0, 2026-12-23 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Gałęzie i wydania
@@ -44,8 +44,9 @@ Przed pierwszym wydaniem `main` zawiera tylko szablon projektu.
   gałęzi wydania wchodzą zwykłym scaleniem (`--merge`); rebase jest wyłączony; nie ma przeglądu, zatwierdzeń opiekuna ani kolejki scalania;
 - push na `main` z klonu daje w haku `pre-push` przypomnienie, nie blokadę;
 - niezielona kontrola przed wydaniem jest ostrzeżeniem: o publikacji decyduje Danaco Official;
-- po stronie GitHub nie wykonuje się żaden test ani analiza kodu (brak workflow, GitHub Actions wyłączone). Status `danaco/git-test`
-  zgłasza pełna weryfikacja uruchomiona na serwerze, a dla hotfixu kontrola treści zmiany.
+- Linux i Windows są budowane i testowane na maszynach wirtualnych serwera; GitHub Actions jest domyślnie wyłączone i tylko w projekcie, który tego
+  potrzebuje, służy do macOS albo na czas zajętych maszyn (akcje przypięte do rewizji). Status `danaco/git-test` zgłasza pełna weryfikacja
+  uruchomiona na serwerze; hotfix nie ma ograniczeń zakresu.
 
 ## Zmiana
 

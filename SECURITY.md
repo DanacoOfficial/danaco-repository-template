@@ -6,7 +6,7 @@
 <!-- Responsibility:   Describes reporting of vulnerabilities in Danaco Repository Template. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0, 2026-12-23 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Polityka bezpieczeństwa
@@ -43,7 +43,7 @@ gałąź `main`.
 - konfiguracja bezpieczeństwa organizacji GitHub dla widoczności repozytorium: graf zależności, alerty Dependabot
   i aktualizacje zabezpieczeń Dependabot są włączone; w repozytorium publicznym włączone są także skanowanie
   sekretów z blokadą wypychania (push protection) i prywatne zgłaszanie podatności;
-- skanowanie kodu CodeQL i GitHub Actions są wyłączone: testy i kontrole jakości działają wyłącznie lokalnie.
+- skanowanie kodu CodeQL jest wyłączone; GitHub Actions jest domyślnie wyłączone; tylko w projekcie, który tego potrzebuje, służy do macOS albo na czas zajętych maszyn.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

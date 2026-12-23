@@ -1,0 +1,15 @@
+{
+  "schema": "danaco.repository-release/1",
+  "title": "Danaco Repository Template",
+  "public_repository": "",
+  "changelog": "CHANGELOG.md",
+  "site": "",
+  "announcement_category": "",
+  "build": [],
+  "deploy": [],
+  "channels": [],
+  "website": [],
+  "search": [],
+  "group": [],
+  "install": []
+}
