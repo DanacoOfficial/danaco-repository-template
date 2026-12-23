@@ -21,10 +21,9 @@
 
 ## Kontrole
 
-- [ ] Hak `pre-commit` i `pre-push` przeszły bez obejścia
-- [ ] Testy zmiany dodane lub zaktualizowane; `tests/run-all.sh` przechodzi
-- [ ] Dokumentacja zaktualizowana; wpis w `CHANGELOG.md`, jeśli zmiana jest widoczna dla użytkownika
-- [ ] Commity mają format Conventional Commits 1.0.0 i podpis DCO (`Signed-off-by`)
+- [ ] Haki przeszły bez obejścia; testy zmiany dodane lub zaktualizowane (`tests/run-all.sh` przechodzi)
+- [ ] Dokumentacja zaktualizowana; wpis w `CHANGELOG.md`, jeśli zmiana jest widoczna dla użytkowników
+- [ ] Tytuł pull requestu jest w formacie Conventional Commits z obszarem z listy, a opis kończą stopki `Signed-off-by` i `Co-Authored-By`
 - [ ] Zmiana nie zawiera sekretów, danych osobowych ani ścieżek serwera w treści przeznaczonej do publikacji
 
 ## Powiązane zgłoszenia

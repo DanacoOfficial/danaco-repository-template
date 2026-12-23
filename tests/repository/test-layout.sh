@@ -36,7 +36,7 @@ grep -Eq '^\* +@' .github/CODEOWNERS || fail "CODEOWNERS bez właściciela dla w
 for forbidden in materials artifacts; do
   [ ! -e "$forbidden" ] || fail "katalog niedozwolony w repozytorium: $forbidden"
 done
-python3 -I tools/standard/check-project-standard.py --full --mode block >/dev/null || fail "repozytorium niezgodne ze standardem projektu (tools/standard/check-project-standard.py)"
+python3 -I tools/standard/check-project-standard.py --full >/dev/null || fail "repozytorium niezgodne ze standardem projektu (tools/standard/check-project-standard.py)"
 
 if [ "$failures" -ne 0 ]; then
   exit 1

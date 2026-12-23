@@ -41,7 +41,7 @@ pustych katalogów się nie zakłada.
 | `tests/` | testy przekrojowe; test układu repozytorium w `tests/repository/` |
 | `tools/ci/` | skrypty kontroli używane przez haki git i pełną weryfikację |
 | `tools/git-test/` | pełna weryfikacja lokalna: skrypt `git-test.py` z poziomami przekazuje wywołanie pakietowi `danaco_git_test` serwera MCP Danaco (`tools/git-test/README.md`) |
-| `.github/` | szablony zgłoszeń i PR, plik CODEOWNERS, konfiguracja weryfikacji (`git-test.json`, `git-test-exceptions.tsv`) |
+| `.github/` | szablony zgłoszeń i PR, plik CODEOWNERS (informacyjny), konfiguracja weryfikacji (`git-test.json`, `git-test-exceptions.tsv`) |
 | `.githooks/` | haki `pre-commit`, `commit-msg` i `pre-push` |
 | `.env.example` | wzór zmiennych środowiska bez wartości |
 
@@ -49,8 +49,8 @@ pustych katalogów się nie zakłada.
 
 - Hak `pre-commit`: nagłówki plików, `tools/git-test/git-test.py --level pre-commit` (analiza statyczna zmienionych plików, konfigurowalność, standard projektu, gitleaks na zmianach w indeksie).
 - Hak `commit-msg`: format komunikatu commita i podpis DCO.
-- Hak `pre-push`: gitleaks na wypychanym zakresie, `tools/git-test/git-test.py --level pre-push` (testy dotknięte zmianą) i `tests/run-all.sh`.
-- Przed scaleniem wydania do `main`: `tools/git-test/git-test.py --level full --post-status` na głowie `release-X.Y.Z`; zestaw reguł wymaga statusu `danaco/git-test`. Kontrole działają wyłącznie lokalnie, GitHub Actions jest wyłączony.
+- Hak `pre-push`: gitleaks na wypychanym zakresie, raport obszaru `config` bez blokady i własne kontrole projektu z `.githooks/project/`; push na `main` dostaje przypomnienie o pull requeście.
+- Przed scaleniem wydania do `main`: `tools/git-test/git-test.py --level full --post-status` na głowie `release-X.Y.Z`; wynik jest zgłaszany jako status `danaco/git-test`, a niezielony wynik jest ostrzeżeniem, o którym decyduje Danaco Official. Kontrole działają wyłącznie lokalnie, GitHub Actions jest wyłączony.
 - Haki włącza polecenie `git config core.hooksPath .githooks` (narzędzie `GitRepository` robi to w `repository/`).
 
 ## Praca na kodzie

@@ -130,9 +130,9 @@ Pozostałe nazwy etapów są nazwami obszarów.
 
 `--post-status` zgłasza status `danaco/git-test` (stan `success` albo `failure`, opis do 140 znaków) dla commita HEAD programem `gh api`
 w repozytorium GitHub z adresu zdalnego `origin`. Status wymaga poziomu `full` albo `release` bez `--only` i `--areas` oraz drzewa roboczego bez
-niezatwierdzonych zmian; każda przeszkoda daje kod 2. W repozytorium z gałęzią wydania `release-X.Y.Z` zestaw reguł wymaga tego
-statusu w stanie `success`, więc wydanie wchodzi do `main` dopiero po zaliczonej weryfikacji; w repozytorium z kolejką scalania status jest
-informacyjny, a o dodaniu pull requestu do kolejki decyduje kod 0 weryfikacji.
+niezatwierdzonych zmian; każda przeszkoda daje kod 2. Nieudany wynik dostaje stan `failure`, nigdy `success`. Polecenie `danaco-repository-release`
+czyta ten status: przy `mode` `block` niezaliczona weryfikacja zatrzymuje wydanie, a przy `report` albo przy jawnej opcji
+`--accept-failed-checks POWÓD` (decyzja Danaco Official, z powodem) wynik jest ostrzeżeniem zapisanym w opisie wydania.
 
 ## Konfiguracja
 
