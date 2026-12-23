@@ -6,12 +6,12 @@
 <!-- Responsibility:   Describes the local full verification: package lookup, levels, areas, configuration, exceptions and the commit status. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0, 2026-12-23 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Pełna weryfikacja lokalna
 
-Weryfikacja działa wyłącznie lokalnie; po stronie GitHub nie wykonuje się żaden test ani analiza kodu (GitHub Actions wyłączone).
+Weryfikacja działa na serwerze; Linux i Windows są budowane i testowane na maszynach, a GitHub Actions (domyślnie wyłączone) służy w projekcie, który tego potrzebuje, do macOS albo na czas zajętych maszyn.
 Skrypt `tools/git-test/git-test.py` nie zawiera własnych kontroli: przekazuje wywołanie pakietowi
 `danaco_git_test` (polecenie `danaco-git-test`), czyli tej samej bibliotece, której używa narzędzie MCP `GitTest`. Skrypt jest identyczny w każdym
 repozytorium Danaco. Obszary kontroli, reguły i korpus wstrzykniętych błędów leżą wyłącznie w pakiecie (repozytorium `danaco-code-mcp`, katalog
