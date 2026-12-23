@@ -6,7 +6,7 @@
 <!-- Responsibility:   Zasady opisów wydań dla repozytorium publicznego. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-23 -->
+<!-- Version:          0.1.0, 2026-12-22 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Opisy wydań
