@@ -6,7 +6,7 @@
 <!-- Responsibility:   Describes the local full verification: package lookup, levels, areas, configuration, exceptions and the commit status. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-22 -->
+<!-- Version:          0.1.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Pełna weryfikacja lokalna
@@ -130,8 +130,9 @@ Pozostałe nazwy etapów są nazwami obszarów.
 
 `--post-status` zgłasza status `danaco/git-test` (stan `success` albo `failure`, opis do 140 znaków) dla commita HEAD programem `gh api`
 w repozytorium GitHub z adresu zdalnego `origin`. Status wymaga poziomu `full` albo `release` bez `--only` i `--areas` oraz drzewa roboczego bez
-niezatwierdzonych zmian; każda przeszkoda daje kod 2. Polecenie `danaco-repository-release` wymaga tego
-statusu w stanie `success`, więc wydanie wchodzi do `main` dopiero po zaliczonej weryfikacji.
+niezatwierdzonych zmian; każda przeszkoda daje kod 2. Nieudany wynik dostaje stan `failure`, nigdy `success`. Polecenie `danaco-repository-release`
+czyta ten status: przy `mode` `block` niezaliczona weryfikacja zatrzymuje wydanie, a przy `report` albo przy jawnej opcji
+`--accept-failed-checks POWÓD` (decyzja Danaco Official, z powodem) wynik jest ostrzeżeniem zapisanym w opisie wydania.
 
 ## Konfiguracja
 

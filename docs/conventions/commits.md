@@ -44,13 +44,14 @@ Signed-off-by: Imię Nazwisko <adres e-mail>
 
 ## Zakres
 
-Zakres to nazwa składnika albo obszaru repozytorium (`deps`, `ci`, `docs`, `tools`, `repository`, nazwa katalogu w
-`apps/`, `services/` lub `packages/`). Zakres można pominąć, gdy zmiana obejmuje wiele obszarów.
+Zakres to obszar repozytorium z listy: `deps`, `ci`, `docs`, `tools`, `repository`, `release` albo nazwa katalogu w
+`apps/`, `services/` lub `packages/`. Zakres można pominąć, gdy zmiana obejmuje wiele obszarów; zakres spoza listy odrzuca
+`tools/ci/check-commits.sh`.
 
 ## Opis
 
 - tryb rozkazujący angielski (`add`, `fix`, `remove`), od małej litery, bez kropki na końcu;
-- pierwszy wiersz do 72 znaków.
+- pierwszy wiersz nie ma limitu długości; jest tytułem pull requestu, a po scaleniu squash jedyną rewizją.
 
 ## Treść i stopki
 

@@ -6,15 +6,15 @@
 <!-- Responsibility:   Branch model, protection of main and releases. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-22 -->
+<!-- Version:          0.1.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Gałęzie i wydania
 
 ## Stan main
 
-`main` jest bieżącym wydaniem. Między wydaniami trafia do niej wyłącznie hotfix, który nie zmienia produktu: poprawka kodu, nowa możliwość
-i aktualizacja zależności czekają w gałęzi wydania. Przed pierwszym wydaniem `main` zawiera tylko szablon projektu.
+`main` jest ostatnim wydaniem. Zmienia go wydanie albo hotfix, wyłącznie przez pull request; zwykła zmiana czeka w gałęzi wydania.
+Przed pierwszym wydaniem `main` zawiera tylko szablon projektu.
 
 ## Gałęzie
 
@@ -23,12 +23,11 @@ i aktualizacja zależności czekają w gałęzi wydania. Przed pierwszym wydanie
 | `main` | bieżące wydanie | — | — |
 | `release-X.Y.Z` | następne wydanie; pierwsza to `release-0.1.0` | `main` | `main`, przy wydaniu |
 | `<typ>/<opis>` | jedna zmiana, na przykład `fix/header-check` | `release-X.Y.Z` | `release-X.Y.Z` |
-| `hotfix/<opis>` | jedna poprawka komentarzy, nagłówków albo prozy | `main` | `main`, potem `release-X.Y.Z` |
+| `hotfix/<opis>` | jedna pilna poprawka dowolnego zakresu | `main` | `main`, potem `release-X.Y.Z` |
 
 - Typ jest taki jak w commitach (`feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`), a opis ma małe litery i myślniki.
 - W repozytorium jest dokładnie jedna otwarta gałąź `release-X.Y.Z`. Gałęzi `release/<nazwa>` się nie zakłada.
-- Każda gałąź zmiany jest głową otwartego pull requestu do `release-X.Y.Z`. Po scaleniu GitHub usuwa ją sam, a po zamknięciu
-  pull requestu usuwa ją autor.
+- Gałąź zmiany znika po scaleniu: GitHub usuwa ją sam, a po zamknięciu pull requestu usuwa ją autor. Nie każda gałąź musi mieć pull request.
 - Pull request do `main` z innej gałęzi niż `release-X.Y.Z` i `hotfix/<opis>` (na przykład od Dependabota) dostaje nową bazę:
   `gh pr edit <numer> --base release-X.Y.Z`.
 - Gałąź zmiany może mieć drzewo robocze w `repository/worktree/<typ>/<opis>` katalogu projektu; po scaleniu drzewo jest usuwane.
@@ -36,12 +35,15 @@ i aktualizacja zależności czekają w gałęzi wydania. Przed pierwszym wydanie
 
 ## Ochrona gałęzi i tagów
 
-- jedyna blokada na GitHub: gałęzi `main` nie można usunąć (reguła przedsiębiorstwa); obowiązuje w każdym repozytorium;
-- nadpisanie historii, bezpośredni push, a także zmiana, usunięcie i ręczne odtworzenie tagu są technicznie dozwolone i służą naprawie
-  repozytorium; zwykła zmiana idzie drogą z sekcji „Zmiana”;
-- wydanie wchodzi do `main` po statusie `danaco/git-test` w stanie `success`; pilnuje tego polecenie `danaco-repository-release`;
-- commity i tagi wydań są podpisane;
-- scalanie wyłącznie przez merge commit, bez kolejki scalania;
+- gałęzi `main` nie można usunąć (reguła przedsiębiorstwa, w każdym repozytorium);
+- zmiana wchodzi do `main` wyłącznie przez pull request z 0 zatwierdzeń, bez przeglądu właścicieli kodu (reguła organizacji); rewizje na `main`
+  są podpisane;
+- tagu `v*` nie można usunąć ani zmienić; wyjątek ma administrator, bo tag niepublikowanego wydania można przenieść; tagi opublikowanych
+  wydań są chronione;
+- jeden pull request to jedna rewizja: zmiana i hotfix wchodzą przez squash (`gh pr merge <numer> --squash`), wydanie do `main` i `main` do
+  gałęzi wydania wchodzą zwykłym scaleniem (`--merge`); rebase jest wyłączony; nie ma przeglądu, zatwierdzeń opiekuna ani kolejki scalania;
+- push na `main` z klonu daje w haku `pre-push` przypomnienie, nie blokadę;
+- niezielona kontrola przed wydaniem jest ostrzeżeniem: o publikacji decyduje Danaco Official;
 - po stronie GitHub nie wykonuje się żaden test ani analiza kodu (brak workflow, GitHub Actions wyłączone). Status `danaco/git-test`
   zgłasza pełna weryfikacja uruchomiona na serwerze, a dla hotfixu kontrola treści zmiany.
 
@@ -50,7 +52,8 @@ i aktualizacja zależności czekają w gałęzi wydania. Przed pierwszym wydanie
 1. Gałąź `<typ>/<opis>` powstaje z `release-X.Y.Z`.
 2. Haki `pre-commit`, `commit-msg` i `pre-push` przechodzą. Są takie same w każdym repozytorium; własne kontrole projektu leżą
    w `.githooks/project/pre-commit` i `.githooks/project/pre-push`.
-3. Pull request do `release-X.Y.Z` jest scalany poleceniem `gh pr merge <numer> --merge`.
+3. Pull request do `release-X.Y.Z` jest scalany jako jedna rewizja: `gh pr merge <numer> --squash`; tytuł pull requestu jest tytułem rewizji
+   (Conventional Commits, bez limitu długości), a opis zawiera stopki `Signed-off-by` i `Co-Authored-By`.
 
 ## Wydanie
 
@@ -91,10 +94,9 @@ Błąd opublikowanego wydania poprawia się tą samą drogą w następnej gałę
 
 ## Hotfix
 
-Hotfix poprawia w `main`, bez numeru, tagu i pełnej weryfikacji, tekst, który nie zmienia produktu: komentarz, nagłówek pliku albo prozę
-pliku Markdown. Pull request z gałęzi `hotfix/<opis>` do `main` sprawdza i scala polecenie `danaco-repository-release hotfix <numer>`, a potem
-przenosi go do gałęzi wydania. Kontrola odrzuca zmianę kodu, konfiguracji, nagłówków sekcji, odnośników i obrazów, dodanie i usunięcie pliku oraz
-zmianę większą niż 50 plików albo 500 wierszy. Odrzucona zmiana trafia do `release-X.Y.Z`.
+Hotfix poprawia `main` bez numeru, tagu i pełnej weryfikacji, bez żadnych ograniczeń zakresu. Pull request z gałęzi `hotfix/<opis>` do `main`
+scala polecenie `danaco-repository-release hotfix <numer>` (squash), a potem `main` wchodzi zwykłym scaleniem do otwartej gałęzi wydania
+(`release-X.Y.Z`), więc następne wydanie zawiera hotfix.
 
 ## Wersje
 
