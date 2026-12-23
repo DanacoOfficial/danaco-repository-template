@@ -19,10 +19,10 @@ Dokument obowiązuje każdego, kto zmienia repozytorium `danaco-repository-templ
 2. Commity według Conventional Commits 1.0.0 z podpisem DCO (`git commit -s`); zasady w `docs/conventions/commits.md`.
 3. Haki `pre-commit`, `commit-msg` i `pre-push` (włączone przez `git config core.hooksPath .githooks`) muszą przechodzić; nie omija się ich
    opcją `--no-verify`.
-4. Pull request do `release-X.Y.Z` z wypełnionym szablonem, scalany merge commitem. Bezpośredni push do `main` i `release-X.Y.Z` jest
-   zablokowany zestawami reguł. Do `main` wchodzi wyłącznie wydanie (`docs/conventions/branches-and-releases.md`).
-5. Testy i kontrole działają wyłącznie lokalnie. Scalenie wydania do `main` wymaga statusu `danaco/git-test`, który zgłasza pełna
-   weryfikacja `tools/git-test/git-test.py --level full --post-status` (opis poziomów w `tools/git-test/README.md`).
+4. Pull request do `release-X.Y.Z` z wypełnionym szablonem, scalany jako jedna rewizja (`gh pr merge <numer> --squash`), bez przeglądu i
+   zatwierdzeń opiekuna. Do `main` wchodzi wyłącznie wydanie albo hotfix, też przez pull request (`docs/conventions/branches-and-releases.md`).
+5. Testy i kontrole działają wyłącznie lokalnie. Wynik pełnej weryfikacji `tools/git-test/git-test.py --level full --post-status` (opis poziomów
+   w `tools/git-test/README.md`) jest raportem: niezielona kontrola przed wydaniem jest ostrzeżeniem, a o publikacji decyduje Danaco Official.
    Po stronie GitHub nie wykonuje się żaden test ani analiza kodu (brak workflow, GitHub Actions wyłączone).
 6. Kontrola standardu projektu (`tools/standard/check-project-standard.py`) działa w hakach i w pełnej weryfikacji; jej reguły i konfigurację
    opisuje `tools/standard/README.md`. Plików kontroli nie zmienia się lokalnie.

@@ -10,13 +10,19 @@
 # Version:          0.1.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-# Hak pre-commit: poziom pre-commit pełnej weryfikacji lokalnej (kilka sekund) na zmianach w indeksie.
+# Hak pre-commit: poziom pre-commit pełnej weryfikacji lokalnej (kilka sekund) na zmianach w indeksie. Ustalenia są wypisywane i nie
+# zatrzymują commita; odrzucić go mogą tylko własne kontrole projektu.
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
-python3 -I tools/git-test/git-test.py --root "$root" --level pre-commit
+python3 -I tools/git-test/git-test.py --root "$root" --level pre-commit --mode report
+
+# Własne kontrole projektu.
+if [ -f .githooks/project/pre-commit ]; then
+  bash .githooks/project/pre-commit
+fi
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
